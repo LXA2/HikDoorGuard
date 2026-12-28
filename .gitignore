@@ -1,0 +1,30 @@
+# Visual Studio and .NET
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.pdb
+TestResults/
+
+# Build and release outputs
+artifacts/
+release-*/
+*.zip
+*.log
+
+# Local credentials and settings
+local-data/
+key.txt
+devices.json
+stream-settings.json
+window-size.json
+.env
+.env.*
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
