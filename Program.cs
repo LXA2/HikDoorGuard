@@ -1,4 +1,4 @@
-// HikDoorGuard.cs - 海康门禁与录像机综合控制台 (单文件 WinForms C# 程序)
+﻿// HikDoorGuard.cs - 海康门禁与录像机综合控制台 (单文件 WinForms C# 程序)
 // 兼容 .NET 8 Windows (WinForms, x64, 零可为 null 警告) 与 .NET Framework 4.x
 using System;
 using System.Collections.Generic;
@@ -2016,12 +2016,29 @@ namespace HikDoorGuard
 
         private void RefreshDeviceGrid()
         {
-            int sel = _dgvManage.CurrentRow?.Index ?? -1;
-            _dgvManage.Rows.Clear();
-            foreach (var d in _cfg.Devices)
-                _dgvManage.Rows.Add(d.Name, d.Kind == DeviceKind.AccessControl ? "门禁" : "录像机", $"{d.Ip}:{d.Port}", d.Username, d.Connected ? "✓ 已连接" : "离线", d.SerialNumber, d.LastError);
-            if (sel >= 0 && sel < _dgvManage.Rows.Count)
-                _dgvManage.Rows[sel].Selected = true;
+            var devices = _cfg.Devices;
+            if (_dgvManage.Rows.Count != devices.Count)
+            {
+                int selected = _dgvManage.CurrentRow?.Index ?? -1;
+                _dgvManage.Rows.Clear();
+                foreach (var d in devices)
+                    _dgvManage.Rows.Add(d.Name, d.Kind == DeviceKind.AccessControl ? "门禁" : "录像机",
+                        $"{d.Ip}:{d.Port}", d.Username, d.Connected ? "✓ 已连接" : "离线", d.SerialNumber, d.LastError);
+                if (selected >= 0 && selected < _dgvManage.Rows.Count)
+                    _dgvManage.CurrentCell = _dgvManage.Rows[selected].Cells[0];
+                return;
+            }
+
+            // Update cells in place so selection, focus and scrolling remain intact.
+            for (int i = 0; i < devices.Count; i++)
+            {
+                var d = devices[i];
+                object?[] values = { d.Name, d.Kind == DeviceKind.AccessControl ? "门禁" : "录像机",
+                    $"{d.Ip}:{d.Port}", d.Username, d.Connected ? "✓ 已连接" : "离线", d.SerialNumber, d.LastError };
+                for (int j = 0; j < values.Length; j++)
+                    if (!Equals(_dgvManage.Rows[i].Cells[j].Value, values[j]))
+                        _dgvManage.Rows[i].Cells[j].Value = values[j];
+            }
         }
 
         private void RegisterConfiguredHotkey()
